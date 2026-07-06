@@ -1,10 +1,12 @@
 <?php
-session_start();
-include("db.php");
+require_once 'functions.php';
+require_once 'db.php';
 
-if(!isset($_SESSION['user'])){
-    header("Location: login.php");
-}
+require_login();
+$csrf_token = ensure_csrf_token();
+
+$sql = 'SELECT id, student_id, fullname, email, course FROM students';
+$result = $conn->query($sql);
 ?>
 
 <!DOCTYPE html>
@@ -15,7 +17,7 @@ if(!isset($_SESSION['user'])){
 </head>
 <body>
 
-<h2>Welcome <?php echo $_SESSION['user']; ?></h2>
+<h2>Welcome <?php echo sanitize($_SESSION['user']); ?></h2>
 
 <a href="add_student.php">Add Student</a> |
 <a href="logout.php">Logout</a>
@@ -32,24 +34,22 @@ if(!isset($_SESSION['user'])){
     <th>Action</th>
 </tr>
 
-<?php
-$result = mysqli_query($conn, "SELECT * FROM students");
-
-while($row = mysqli_fetch_assoc($result)){
-?>
+<?php while ($row = $result->fetch_assoc()): ?>
 <tr>
-    <td><?php echo $row['id']; ?></td>
-    <td><?php echo $row['student_id']; ?></td>
-    <td><?php echo $row['fullname']; ?></td>
-    <td><?php echo $row['email']; ?></td>
-    <td><?php echo $row['course']; ?></td>
+    <td><?php echo sanitize($row['id']); ?></td>
+    <td><?php echo sanitize($row['student_id']); ?></td>
+    <td><?php echo sanitize($row['fullname']); ?></td>
+    <td><?php echo sanitize($row['email']); ?></td>
+    <td><?php echo sanitize($row['course']); ?></td>
     <td>
-        <a href="delete_student.php?id=<?php echo $row['id']; ?>">
-            Delete
-        </a>
+        <form method="POST" action="delete_student.php" style="display:inline;">
+            <input type="hidden" name="id" value="<?php echo (int)$row['id']; ?>">
+            <input type="hidden" name="csrf_token" value="<?php echo sanitize($csrf_token); ?>">
+            <button type="submit">Delete</button>
+        </form>
     </td>
 </tr>
-<?php } ?>
+<?php endwhile; ?>
 
 </table>
 

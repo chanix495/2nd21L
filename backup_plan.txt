@@ -1,0 +1,21 @@
+Backup Strategy Proposal:
+
+1. Daily SQL Export
+- Use mysqldump or phpMyAdmin daily.
+- Export the `infosec_lab` database to a timestamped file.
+  Example: mysqldump -u root -p infosec_lab > backup-infosec_lab-YYYYMMDD.sql
+
+2. Retention Policy
+- Keep exports for 7 days locally.
+- Move older backups to a secure archive folder or cloud storage.
+
+3. Recovery Steps
+- Restore using mysql command:
+  mysql -u root -p infosec_lab < backup-infosec_lab-YYYYMMDD.sql
+
+4. Secure Storage
+- Store backup files outside the web root.
+- Protect backup files with filesystem permissions.
+
+5. Optional automation
+- Use Windows Task Scheduler to run the export script daily.
